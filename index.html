@@ -164,7 +164,13 @@ mark{background:#ffd98a;color:#15232b;border-radius:.15rem}
 @container jend (max-width:760px){.alat-baca{flex-wrap:wrap}#coret{order:9;width:100%;justify-content:center;padding:.2rem 0 0;border:0;border-top:1px solid var(--garis)}.sajikan .alat-baca{flex-wrap:wrap;justify-content:center;width:calc(100% - 1rem)}.sajikan #sajikan span{display:inline}}
 @container jend (max-width:500px){.isi-masukan{flex-direction:column;justify-content:flex-start;text-align:center}.isi-masukan .ukur{display:none}#qr-masukan{width:min(70cqw,18rem)}.folder-besar{grid-template-columns:1fr}.folder-besar button{display:grid;grid-template-columns:4.6rem 1fr;align-items:center;gap:.9rem;text-align:left;padding:.7rem .6rem}.folder-besar svg{width:100%;margin:0}#ke-daftar span,#pdf-asli{display:none!important}.alat-baca{gap:.2rem;padding:.3rem}#panel-tombol{padding:0 .5rem}}
 @media(max-width:700px){#judul::before{background:linear-gradient(0deg,#06202cf0 10%,#06202c99 42%,#06202c00 66%)}#judul{bottom:calc(clamp(20px,5vh,48px) + 4.1rem)}}
-.datar #lintasan,.datar #judul,.datar #udara,.datar #pintas{display:none}.datar #layar{width:100%;height:100dvh;opacity:1!important;visibility:visible!important;transform:none!important}.datar #ke-kantor,.datar #tutup-laptop{visibility:hidden}
+#kontrol-cepat{position:fixed;z-index:4;right:clamp(14px,2.4vw,36px);top:clamp(14px,2.4vw,30px);display:flex;align-items:center;gap:.45rem}
+#kontrol-cepat button:not(#pintas){width:3.4rem;height:3.4rem;padding:0;border:0;border-radius:50%;background:#0b1d26c7;color:#fff;display:grid;place-items:center;transition:transform .2s,background .2s}
+#kontrol-cepat button:not(#pintas):hover{background:#0b1d26;transform:scale(1.06)}
+#kontrol-cepat button:not(#pintas) svg{width:1.4rem;height:1.4rem}
+#kontrol-cepat button:disabled{opacity:.55;cursor:not-allowed}
+#pintas{position:static;right:auto;top:auto}
+.datar #lintasan,.datar #judul,.datar #udara,.datar #kontrol-cepat{display:none}.datar #layar{width:100%;height:100dvh;opacity:1!important;visibility:visible!important;transform:none!important}.datar #ke-kantor,.datar #tutup-laptop{visibility:hidden}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01s!important}}
 
 @media(min-width:701px) and (max-width:1240px){#masuk{left:auto;right:clamp(20px,6vw,96px);translate:none}}
@@ -214,7 +220,11 @@ mark{background:#ffd98a;color:#15232b;border-radius:.15rem}
   <p>Pengadaan Jasa Penyediaan Peralatan Fasilitas Keamanan Penerbangan di Lingkungan PT Integrasi Aviasi Solusi</p>
 </header>
 <button id="masuk" aria-label="Masuk ke kantor"><i></i></button>
-<button id="pintas" aria-label="Langsung ke laptop"><svg><use href="#i-laptop"/></svg></button>
+<div id="kontrol-cepat" role="group" aria-label="Kontrol layar">
+  <button id="pintas" aria-label="Langsung ke laptop" title="Langsung ke laptop"><svg><use href="#i-laptop"/></svg></button>
+  <button id="minimalkan" aria-label="Minimalkan laptop" title="Minimalkan laptop"><svg><use href="#i-kecil"/></svg></button>
+  <button id="maksimalkan" aria-label="Maksimalkan layar" title="Maksimalkan layar" aria-pressed="false"><svg><use href="#i-besar"/></svg></button>
+</div>
 
 <div id="dialog" role="status" hidden>
   <p></p>
@@ -290,13 +300,13 @@ mark{background:#ffd98a;color:#15232b;border-radius:.15rem}
       <label class="cari"><svg><use href="#i-cari"/></svg><input id="cari-mulai" type="search" placeholder="Cari dokumen atau isi bab" aria-label="Cari dokumen atau isi bab"></label>
       <h3>Disematkan</h3><div id="sematan"></div>
       <h3>Sering dibuka</h3><div id="saran"></div>
-      <footer><img data-aset="img/petugas.webp" alt=""><span>Operator aanwijzing</span><button id="tutup-laptop"><svg><use href="#i-daya"/></svg>Tutup laptop</button></footer>
+      <footer><img data-aset="img/petugas.webp" alt=""><span>Operator aanwijzing</span><button id="tutup-laptop"><svg><use href="#i-daya"/></svg>Tutup</button></footer>
     </div>
     <div id="menu-kanan" role="menu" hidden></div>
   </div>
 
   <footer id="taskbar">
-    <button id="ke-kantor" aria-label="Tutup laptop" title="Tutup laptop"><svg><use href="#i-laptop"/></svg></button>
+    <button id="ke-kantor" aria-label="Tutup" title="Tutup"><svg><use href="#i-laptop"/></svg></button>
     <nav>
       <button id="mulai" aria-label="Mulai" title="Mulai" aria-expanded="false"><svg><use href="#w-mulai"/></svg></button>
       <button id="cari-bar"><svg><use href="#i-cari"/></svg><span>Cari</span></button>
@@ -2362,6 +2372,12 @@ $('#pintas').onclick = () => keLaptop(null, 3200);
 $('#ke-meja').onclick = () => keLaptop();
 const tinggalkan = () => { tutupSemua(); keBabak(TI.meja, 3200); };
 $('#tutup-laptop').onclick = $('#ke-kantor').onclick = tinggalkan;
+$('#minimalkan').onclick = tinggalkan;
+const maksimalkan = $('#maksimalkan');
+const perbaruiLayar = () => { const penuh = !!document.fullscreenElement, ikon = $('use', maksimalkan); ikon.setAttribute('href', penuh ? '#i-pulih' : '#i-besar'); maksimalkan.setAttribute('aria-label', penuh ? 'Pulihkan tampilan' : 'Maksimalkan layar'); maksimalkan.title = penuh ? 'Pulihkan tampilan' : 'Maksimalkan layar'; maksimalkan.setAttribute('aria-pressed', String(penuh)); };
+maksimalkan.disabled = !document.fullscreenEnabled;
+maksimalkan.onclick = () => { const aksi = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); aksi.catch((err) => console.error('Gagal mengubah mode layar penuh', err)); };
+document.addEventListener('fullscreenchange', perbaruiLayar); perbaruiLayar();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 // ---------- keterangan sepanjang perjalanan ----------
@@ -3247,8 +3263,9 @@ const ambil = window.ambilGambar || ((alamat) => fetch(alamat).then((r) => { if 
 
 const unduh = []; let sedangUnduh = 0;                                         // satu antrean untuk semua urutan, enam unduhan sekaligus
 function lanjutUnduh() {
-  while (sedangUnduh < 6 && unduh.length) { const [r, i] = unduh.shift(); if (r.isi[i]) continue; r.isi[i] = 1; sedangUnduh++; ambil(r.alamat(i)).then((b) => { r.isi[i] = b; r.kabar(i); }, () => { r.isi[i] = 0; r.gagal.add(i); }).finally(() => { sedangUnduh--; lanjutUnduh(); }); }
+  while (sedangUnduh < 6 && unduh.length) { const [r, i] = unduh.shift(); r.antre.delete(i); if (r.isi[i]) continue; r.isi[i] = 1; sedangUnduh++; ambil(r.alamat(i)).then((b) => { r.isi[i] = b; r.kabar(i); }, () => { r.isi[i] = 0; r.gagal.add(i); }).finally(() => { sedangUnduh--; lanjutUnduh(); }); }
 }
+function antrikan(r, i) { if (r.isi[i] || r.antre.has(i) || r.gagal.has(i)) return false; r.antre.add(i); return true; }
 const TERBUKA = 34, terbuka = []; let detak = 0, sedangBuka = 0;               // gambar yang sudah siap digambar; yang paling lama tidak dipakai dibuang
 function buka(r, i, kecil) {
   if (sedangBuka > 4) return; const b = r.isi[i]; if (!b || b === 1 || r.proses.has(i + (kecil ? 'k' : ''))) return; r.proses.add(i + (kecil ? 'k' : '')); sedangBuka++;
@@ -3265,14 +3282,22 @@ function buatUrutan(g, set, saatMuat) {
   const simpan = {}; let jenis = set.lebar || set, lalu = 0, arah = 1;
   function siapkan(m, i0 = 0) {                                                // urutan unduh: yang sedang dibutuhkan, kerangka kasar, lalu sela-selanya
     const { map, n, w, satu } = jenis, k = map + m; if (simpan[k]) return simpan[k]; const l = LANGKAH[k] || 1;
-    const r = simpan[k] = { l, n, w, isi: new Array(n).fill(0), besar: new Map(), kecil: new Map(), pakai: new Map(), proses: new Set(), gagal: new Set(), kabar: saatMuat, alamat: (i) => `${map}/${String(i + 1).padStart(3, '0')}${satu ? '' : m}.webp` };
-    const u = new Set([i0 - i0 % l, 0, n - 1]); for (const j of [16, 4, 2, 1]) for (let i = 0; i < n; i += j * l) u.add(i);
-    const b = [...u].map((i) => [r, i]); unduh.unshift(...b.slice(0, 14)); unduh.push(...b.slice(14)); lanjutUnduh(); return r;
+    const r = simpan[k] = { l, n, w, isi: new Array(n).fill(0), besar: new Map(), kecil: new Map(), pakai: new Map(), proses: new Set(), gagal: new Set(), antre: new Set(), kabar: saatMuat, alamat: (i) => `${map}/${String(i + 1).padStart(3, '0')}${satu ? '' : m}.webp` };
+    const b = [...new Set([i0 - i0 % l, 0, n - 1])].map((i) => [r, i]);
+    for (const q of b) r.antre.add(q[1]);
+    unduh.unshift(...b); lanjutUnduh(); return r;
   }
   const kisi = (r, i) => (i >= r.n - 1 ? r.n - 1 : i - i % r.l);               // nomor gambar yang memang ada
-  function minta(r, x) {                                                       // buka gambar di sekitar x, lebih banyak ke arah gerak
-    const p = kisi(r, Math.floor(x)); for (let k = 0; k < 13; k++) for (const s of k < 5 ? [arah, -arah] : [arah]) { const i = kisi(r, jepit(p + s * k * r.l, 0, r.n - 1)); if (r.besar.has(i)) r.pakai.set(i, detak); else buka(r, i); }
+  function minta(r, x) {
+    const p = kisi(r, Math.floor(x)), penting = [];
+    for (let k = 0; k < 13; k++) for (const s of k < 5 ? [arah, -arah] : [arah]) {
+      const i = kisi(r, jepit(p + s * k * r.l, 0, r.n - 1));
+      if (r.besar.has(i)) r.pakai.set(i, detak);
+      else if (antrikan(r, i)) penting.push([r, i]);
+      else buka(r, i);
+    }
     for (let i = 0; i < r.n; i += 12 * Math.max(1, Math.round(r.l / 2))) { const j = kisi(r, i); if (!r.kecil.has(j)) buka(r, j, true); }
+    if (penting.length) { unduh.unshift(...penting); lanjutUnduh(); }
   }
   function terdekat(r, x) {
     let a = null, d = Infinity; for (const i of r.besar.keys()) if (Math.abs(i - x) < d) { d = Math.abs(i - x); a = [r.besar.get(i), i]; }
@@ -3308,7 +3333,7 @@ const jepit = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const halus = (a, b, x) => { const t = jepit((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const campur = (a, b, t) => a + (b - a) * t;
 
-let W = 1, H = 1, D = 1, tegak = false, pKini = 0, pTuju = 0, malam = L.malam ? 1 : 0, raf = 0, terakhir = 0, detik = 0, sorot = null, lonjak = 0;
+let W = 1, H = 1, D = 1, tegak = false, pKini = 0, pTuju = 0, malam = L.malam ? 1 : 0, raf = 0, napasTimer = 0, terakhir = 0, detik = 0, sorot = null, lonjak = 0;
 const geser = { x: 0, y: 0, tx: 0, ty: 0 }, animasi = { malam: null };
 const muatUlang = () => jalankan();
 const luar = buatUrutan(g, LUAR, (i) => { if (i === 0) document.body.classList.add('siap-udara'); jalankan(); }), jendela = buatUrutan(g, MASUK, muatUlang), dalam = buatUrutan(g, DALAM, muatUlang);
@@ -3407,7 +3432,7 @@ function terapkan(diam) {
   L.babak(s, q); tempelLayar(noKini, q);
   judul.style.opacity = String(jepit(1 - s * 22)); judul.style.visibility = s > 0.046 ? 'hidden' : 'visible';
 }
-function jalankan() { if (!raf) raf = requestAnimationFrame(langkah); }
+function jalankan() { if (napasTimer) { clearTimeout(napasTimer); napasTimer = 0; } if (!raf) raf = requestAnimationFrame(langkah); }
 function langkah(t) {
   raf = 0; const dt = Math.min(50, t - terakhir || 16); terakhir = detik = t; let lanjut = false;
   const beda = pTuju - pKini;                                                  // jeda halus seperti frame scroll di Proc2
@@ -3415,8 +3440,8 @@ function langkah(t) {
   { const a = animasi.malam; if (a) { a.t0 ??= t; malam = campur(a.dari, a.ke, 1 - Math.pow(1 - jepit((t - a.t0) / a.lama), 3.4)); if (t - a.t0 < a.lama) lanjut = true; else { malam = a.ke; animasi.malam = null; } } }
   if (qDalam(pKini) < 0.92 && Math.abs(geser.tx - geser.x) + Math.abs(geser.ty - geser.y) > 0.002) { geser.x += (geser.tx - geser.x) * 0.07; geser.y += (geser.ty - geser.y) * 0.07; lanjut = true; }
   if (lonjak > 0) lonjak = Math.max(0, lonjak - dt / 700);
-  terapkan(!lanjut || pKini === pTuju); if (!kurangGerak && kotakRoni && !document.hidden && !L.menonton()) lanjut = true;   // Roni bernapas
-  if (lanjut) jalankan();
+  terapkan(!lanjut || pKini === pTuju); const napas = !kurangGerak && kotakRoni && !document.hidden && !L.menonton();
+  if (lanjut) jalankan(); else if (napas && !napasTimer) napasTimer = setTimeout(() => { napasTimer = 0; jalankan(); }, 33);
 }
 function atur() {
   W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 1.5, Math.max(1, 2200 / W)); kanvas.width = Math.round(W * D); kanvas.height = Math.round(H * D); g.imageSmoothingQuality = 'high'; tegak = W / H < 0.6; jalur = tegak ? JALUR.tegak : JALUR.lebar;
